@@ -1,0 +1,13 @@
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.env
+.git/
+.gitignore
+*.zip
+.DS_Store
+README.md
+render.yaml
+Dockerfile
+.dockerignore

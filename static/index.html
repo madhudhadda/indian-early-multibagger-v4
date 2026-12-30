@@ -1,0 +1,538 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Indian Early Multibagger Intelligence v4.0 · Live NSE MCP</title>
+  <meta name="description" content="NSE India live data MCP-powered equity screening, 100-point research scoring, technical setup analytics, and forensic red-flag intelligence for Indian micro-cap and small-cap stocks.">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230b5d6b'/%3E%3Ctext x='16' y='21' font-family='monospace' font-size='13' font-weight='700' text-anchor='middle' fill='%23ffffff'%3EEM%3C/text%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <!-- Live Market Tape Ribbon -->
+  <div class="market-ribbon" role="region" aria-label="Live NSE Market Benchmarks">
+    <div class="ribbon-inner">
+      <div class="ribbon-tickers" id="ribbonTickers">
+        <div class="ticker-chip"><span class="t-name">NIFTY 50</span><span class="t-val mono">—</span></div>
+        <div class="ticker-chip"><span class="t-name">MIDCAP 150</span><span class="t-val mono">—</span></div>
+        <div class="ticker-chip"><span class="t-name">SMALLCAP 250</span><span class="t-val mono">—</span></div>
+        <div class="ticker-chip"><span class="t-name">INDIA VIX</span><span class="t-val mono">—</span></div>
+        <div class="ticker-chip"><span class="t-name">BREADTH A/D</span><span class="t-val mono">—</span></div>
+      </div>
+      <div class="ribbon-meta">
+        <span class="conn-indicator" id="mcpStatusBadge" title="Official NSE MCP Server Connection Status">
+          <span class="dot"></span>
+          <span id="mcpStatusText">Connecting NSE MCP…</span>
+        </span>
+        <span class="mono ribbon-date" id="latestDateLabel">—</span>
+        <button class="icon-btn" id="refreshAllBtn" title="Refresh live NSE market data" aria-label="Refresh live NSE market data">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg>
+        </button>
+        <button class="icon-btn" id="themeToggleBtn" title="Toggle light/dark theme" aria-label="Toggle light/dark theme">
+          <svg id="themeIconMoon" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+          <svg id="themeIconSun" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" hidden><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Primary App Header -->
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">EM</div>
+        <div>
+          <h1>Indian Early Multibagger Intelligence</h1>
+          <p class="subtitle">v4.0 · Official NSE Live Data MCP (<code>cmmkt</code> + <code>bhavcopy</code>) · Research &amp; Forensic Screener</p>
+        </div>
+      </div>
+      <div class="header-search">
+        <label for="globalSearchInput" class="sr-only">Search any NSE stock symbol</label>
+        <div class="search-box">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input id="globalSearchInput" type="search" placeholder="Search NSE symbol (KPITTECH, CDSL)…" autocomplete="off">
+        </div>
+        <div class="search-dropdown" id="globalSearchResults" hidden></div>
+      </div>
+    </div>
+
+    <nav class="tab-nav" role="tablist" aria-label="Workspace sections">
+      <div class="tab-nav-inner">
+        <button class="tab-btn active" role="tab" aria-selected="true" data-tab="overview">Overview &amp; Pulse</button>
+        <button class="tab-btn" role="tab" aria-selected="false" data-tab="universe-a">Universe A · ₹100–500 Cr <span class="tab-count" id="tabCountA">0</span></button>
+        <button class="tab-btn" role="tab" aria-selected="false" data-tab="universe-b">Universe B · ₹500–5,000 Cr <span class="tab-count" id="tabCountB">0</span></button>
+        <button class="tab-btn" role="tab" aria-selected="false" data-tab="discovery">Live NSE Discovery</button>
+        <button class="tab-btn" role="tab" aria-selected="false" data-tab="data">Data Centre &amp; MCP</button>
+        <button class="tab-btn" role="tab" aria-selected="false" data-tab="methodology">Scoring &amp; Blueprint</button>
+      </div>
+    </nav>
+  </header>
+
+  <main class="app-main">
+    <!-- Data Integrity Notice -->
+    <div class="integrity-banner" role="note">
+      <strong>Data provenance:</strong> Live quotes, indices, breadth, SMAs, 52W ranges, volume spikes, volatility, and corporate actions stream directly from NSE India's official MCP servers (1–3 min delay live snapshot + 5-year EOD Bhavcopy). Fundamental &amp; forensic fields (ROCE, CAGR, pledge, CFO/PAT, auditor flags) require user-imported CSV or manual entry—NSE MCP does not publish fundamentals. <em>Research priority tool only, not SEBI investment advice.</em>
+    </div>
+
+    <!-- TAB 1: OVERVIEW & PULSE -->
+    <section id="tab-overview" class="panel active" role="tabpanel">
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-label">Screener Universe</div>
+          <div class="kpi-value mono" id="kpiTotalFirms">0</div>
+          <div class="kpi-sub" id="kpiEnrichedSub">0 live-enriched via MCP</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Universe A · ₹100–500 Cr</div>
+          <div class="kpi-value mono" id="kpiUnivA">0</div>
+          <div class="kpi-sub">Micro-cap early compounders</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Universe B · ₹500–5,000 Cr</div>
+          <div class="kpi-value mono" id="kpiUnivB">0</div>
+          <div class="kpi-sub">Small-cap scaling leaders</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Forensic Overrides</div>
+          <div class="kpi-value mono alert-text" id="kpiAlerts">0</div>
+          <div class="kpi-sub">HOLD / INVESTIGATE flagged</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Live NSE Coverage</div>
+          <div class="kpi-value mono" id="kpiNseCoverage">—</div>
+          <div class="kpi-sub" id="kpiNseCovSub">Equities · SME · Indices</div>
+        </div>
+      </div>
+
+      <div class="two-col-grid">
+        <!-- Market Mood & Valuation -->
+        <article class="card">
+          <div class="card-head">
+            <div>
+              <h2>Market Regime &amp; Valuation</h2>
+              <p class="card-desc">Live breadth, India VIX regime, and Smallcap/Nifty P/E percentiles</p>
+            </div>
+            <span class="tag" id="moodReadingTag">Loading…</span>
+          </div>
+          <div id="marketMoodPanel" class="stack-md">
+            <div class="skeleton-block"></div>
+          </div>
+        </article>
+
+        <!-- Market Wrap Briefing -->
+        <article class="card">
+          <div class="card-head">
+            <div>
+              <h2>NSE Market Wrap &amp; Key Signals</h2>
+              <p class="card-desc" id="wrapTimestamp">Snapshot from official cm-market-mcp</p>
+            </div>
+            <button class="btn btn-sm" id="quickLoadBasketBtn">Load Live NSE Basket</button>
+          </div>
+          <div id="marketWrapPanel" class="stack-md">
+            <div class="skeleton-block"></div>
+          </div>
+        </article>
+      </div>
+
+      <!-- Sector Rotation -->
+      <article class="card">
+        <div class="card-head">
+          <div>
+            <h2>Sector &amp; Theme Rotation</h2>
+            <p class="card-desc">Top gaining and lagging NSE equity indices by horizon — helps spot tailwind sectors for multibagger hunting</p>
+          </div>
+          <div class="segmented" id="rotationPeriodCtrl" role="group" aria-label="Sector rotation period">
+            <button data-period="1D">1D</button>
+            <button data-period="1W">1W</button>
+            <button data-period="1M" class="active">1M</button>
+            <button data-period="3M">3M</button>
+            <button data-period="6M">6M</button>
+            <button data-period="1Y">1Y</button>
+          </div>
+        </div>
+        <div id="sectorRotationPanel" class="rotation-grid">
+          <div class="skeleton-block"></div>
+        </div>
+      </article>
+
+      <!-- Live Top Movers -->
+      <div class="two-col-grid">
+        <article class="card">
+          <div class="card-head">
+            <div>
+              <h2>Live Top Gainers</h2>
+              <p class="card-desc">Flattened across NSE segments (`nse_get_market_movers`)</p>
+            </div>
+          </div>
+          <div class="table-wrap" id="overviewGainersWrap"><div class="skeleton-block"></div></div>
+        </article>
+        <article class="card">
+          <div class="card-head">
+            <div>
+              <h2>Live Top Losers</h2>
+              <p class="card-desc">Sharp selloffs worth monitoring for risk alerts or turnaround research</p>
+            </div>
+          </div>
+          <div class="table-wrap" id="overviewLosersWrap"><div class="skeleton-block"></div></div>
+        </article>
+      </div>
+    </section>
+
+    <!-- TAB 2: UNIVERSE A -->
+    <section id="tab-universe-a" class="panel" role="tabpanel">
+      <div class="section-header">
+        <div>
+          <h2>Universe A · ₹100–500 Crore</h2>
+          <p class="card-desc">Early-stage micro-cap discovery combining your fundamentals CSV with live NSE MCP price, SMA, 52W, and volume signals.</p>
+        </div>
+        <div class="btn-row">
+          <button class="btn btn-primary" data-enrich-univ="A">Live Enrich via NSE MCP</button>
+          <button class="btn" data-export-univ="A">Export Top 20 CSV</button>
+        </div>
+      </div>
+      <div class="filter-bar" id="filterBarA">
+        <input type="search" class="input" placeholder="Filter symbol or name…" data-filter-search="A">
+        <select class="select" data-filter-tech="A" aria-label="Technical filter">
+          <option value="all">All technical setups</option>
+          <option value="stage2">Stage 2 (&gt;50D &amp; &gt;200D)</option>
+          <option value="above50">Above 50D SMA</option>
+          <option value="near52w">Within 25% of 52W High</option>
+          <option value="volspike">Recent Volume Spike</option>
+        </select>
+        <label class="checkbox-label"><input type="checkbox" data-filter-clean="A"> Hide flagged stocks</label>
+        <label class="range-label">Min Score <span class="mono" id="minScoreValA">0</span> <input type="range" min="0" max="90" step="5" value="0" data-filter-score="A"></label>
+      </div>
+      <div class="card card-table">
+        <div class="table-wrap" id="tableWrapA"></div>
+      </div>
+    </section>
+
+    <!-- TAB 3: UNIVERSE B -->
+    <section id="tab-universe-b" class="panel" role="tabpanel">
+      <div class="section-header">
+        <div>
+          <h2>Universe B · ₹500–5,000 Crore</h2>
+          <p class="card-desc">Emerging small-cap compounders screened for growth durability, governance cleanliness, and institutional-grade technicals.</p>
+        </div>
+        <div class="btn-row">
+          <button class="btn btn-primary" data-enrich-univ="B">Live Enrich via NSE MCP</button>
+          <button class="btn" data-export-univ="B">Export Top 20 CSV</button>
+        </div>
+      </div>
+      <div class="filter-bar" id="filterBarB">
+        <input type="search" class="input" placeholder="Filter symbol or name…" data-filter-search="B">
+        <select class="select" data-filter-tech="B" aria-label="Technical filter">
+          <option value="all">All technical setups</option>
+          <option value="stage2">Stage 2 (&gt;50D &amp; &gt;200D)</option>
+          <option value="above50">Above 50D SMA</option>
+          <option value="near52w">Within 25% of 52W High</option>
+          <option value="volspike">Recent Volume Spike</option>
+        </select>
+        <label class="checkbox-label"><input type="checkbox" data-filter-clean="B"> Hide flagged stocks</label>
+        <label class="range-label">Min Score <span class="mono" id="minScoreValB">0</span> <input type="range" min="0" max="90" step="5" value="0" data-filter-score="B"></label>
+      </div>
+      <div class="card card-table">
+        <div class="table-wrap" id="tableWrapB"></div>
+      </div>
+    </section>
+
+    <!-- TAB 4: LIVE NSE DISCOVERY -->
+    <section id="tab-discovery" class="panel" role="tabpanel">
+      <div class="section-header">
+        <div>
+          <h2>Live NSE Discovery &amp; Multi-Stock Comparator</h2>
+          <p class="card-desc">Explore real-time equities, most active by turnover, SME segment, and compare up to 6 stocks side-by-side — zero CSV required.</p>
+        </div>
+        <div class="segmented" id="discoveryModeCtrl" role="group" aria-label="Discovery view">
+          <button data-mode="active" class="active">Most Active</button>
+          <button data-mode="gainers">Top Gainers</button>
+          <button data-mode="losers">Top Losers</button>
+          <button data-mode="sme">SME Segment</button>
+          <button data-mode="indices">All Indices</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="compare-toolbar">
+          <div class="compare-input-group">
+            <label for="compareInput" class="field-label">Compare Stocks (Normalized Return &amp; Max Drawdown)</label>
+            <div class="btn-row">
+              <input id="compareInput" class="input mono" type="text" value="KPITTECH, CDSL, KAYNES, APARINDS" placeholder="Comma-separated NSE symbols (max 6)">
+              <select id="compareMonths" class="select" aria-label="Comparison horizon">
+                <option value="3">3M</option>
+                <option value="6" selected>6M</option>
+                <option value="12">1Y</option>
+                <option value="24">2Y</option>
+              </select>
+              <button class="btn btn-primary" id="runCompareBtn">Compare Live</button>
+            </div>
+          </div>
+        </div>
+        <div id="compareResultWrap" class="compare-result"></div>
+      </div>
+
+      <article class="card card-table">
+        <div class="card-head">
+          <div>
+            <h3 id="discoveryTableTitle">Most Active by Turnover (₹ Cr)</h3>
+            <p class="card-desc" id="discoveryTableDesc">Click any symbol to open its live deep-dive research drawer or add it to your watchlist.</p>
+          </div>
+          <input id="discoveryFilterInput" class="input input-sm" type="search" placeholder="Filter table…">
+        </div>
+        <div class="table-wrap" id="discoveryTableWrap"><div class="skeleton-block"></div></div>
+      </article>
+    </section>
+
+    <!-- TAB 5: DATA CENTRE & MCP HUB -->
+    <section id="tab-data" class="panel" role="tabpanel">
+      <div class="two-col-grid">
+        <article class="card">
+          <div class="card-head">
+            <div>
+              <h2>Fundamentals CSV Import</h2>
+              <p class="card-desc">Required: <code>symbol, market_cap_cr, sales_growth_3y, profit_growth_3y, roce, debt_equity, promoter_pct</code></p>
+            </div>
+            <button class="btn btn-sm" id="downloadTemplateBtn">Download CSV Template</button>
+          </div>
+          <label class="dropzone" id="fundDropzone" for="fundamentalsFileInput">
+            <strong>Drop Fundamentals CSV here or click to browse</strong>
+            <span>Optional forensic columns: <code>name, exchange, pledge_pct, cfo_pat, sales_growth, pat_growth, shareholder_change_pct, fii_change_pct, dii_change_pct, dilution_pct, auditor_flag, related_party_flag</code></span>
+            <input id="fundamentalsFileInput" type="file" accept=".csv">
+          </label>
+          <div class="btn-row space-top">
+            <button class="btn btn-primary" id="loadRealBasketBtn">Load Live NSE Watchlist (Blank Fundamentals)</button>
+            <button class="btn" id="loadFictionalDemoBtn">Load Fictional v3.0 Demo</button>
+            <button class="btn btn-danger-outline" id="clearAllDataBtn">Clear Saved Data</button>
+          </div>
+          <div class="status-line space-top" id="importStatusLine">Ready. Import a CSV or load the live NSE watchlist.</div>
+        </article>
+
+        <article class="card">
+          <div class="card-head">
+            <div>
+              <h2>Quick Manual Entry / Watchlist Add</h2>
+              <p class="card-desc">Add any live NSE symbol to Universe A or B with optional fundamentals. Live prices &amp; technicals auto-fetch via MCP.</p>
+            </div>
+          </div>
+          <form id="manualAddForm" class="form-grid">
+            <label>NSE Symbol *<input class="input mono" name="symbol" required placeholder="e.g. KAYNES"></label>
+            <label>Market Cap (₹ Cr) *<input class="input mono" name="market_cap_cr" type="number" step="0.1" required placeholder="e.g. 420"></label>
+            <label>Sales 3Y CAGR %<input class="input mono" name="sales_growth_3y" type="number" step="0.1" placeholder="22"></label>
+            <label>Profit 3Y CAGR %<input class="input mono" name="profit_growth_3y" type="number" step="0.1" placeholder="34"></label>
+            <label>ROCE %<input class="input mono" name="roce" type="number" step="0.1" placeholder="24"></label>
+            <label>Debt / Equity<input class="input mono" name="debt_equity" type="number" step="0.01" placeholder="0.20"></label>
+            <label>Promoter %<input class="input mono" name="promoter_pct" type="number" step="0.1" placeholder="58"></label>
+            <label>CFO / PAT<input class="input mono" name="cfo_pat" type="number" step="0.01" placeholder="1.05"></label>
+            <div class="form-actions">
+              <button type="submit" class="btn btn-primary">Add &amp; Enrich Live</button>
+            </div>
+          </form>
+        </article>
+      </div>
+
+      <!-- Optional Offline Prices CSV + Export Pack -->
+      <article class="card">
+        <div class="card-head">
+          <div>
+            <h2>Offline Fallback &amp; Research Exports</h2>
+            <p class="card-desc">Price history is now automatically pulled from NSE Bhavcopy MCP, so Daily Prices CSV is only needed for offline/custom symbols.</p>
+          </div>
+          <div class="btn-row">
+            <label class="btn btn-sm" for="pricesFileInput">Import Offline Prices CSV<input id="pricesFileInput" type="file" accept=".csv" hidden></label>
+            <button class="btn btn-sm" id="exportJsonBtn">Export Full JSON Pack</button>
+            <button class="btn btn-sm" id="clearMcpCacheBtn">Clear MCP Server Cache</button>
+          </div>
+        </div>
+        <div class="meta-strip" id="mcpHealthStrip">Checking official NSE MCP endpoints…</div>
+      </article>
+
+      <!-- Live MCP Tool Explorer Console -->
+      <article class="card">
+        <div class="card-head">
+          <div>
+            <h2>Live NSE MCP Tool Console</h2>
+            <p class="card-desc">Direct inspector for all dynamically discovered tools on <code>mcp.nseindia.in/cmmkt/mcp</code> &amp; <code>bhavcopy/cm/mcp</code></p>
+          </div>
+          <span class="tag tag-good" id="mcpToolTotalTag">Discovering tools…</span>
+        </div>
+        <div class="mcp-console-grid">
+          <div class="mcp-controls">
+            <label>Server
+              <select class="select" id="mcpServerSelect">
+                <option value="cmmkt">cmmkt (Live Market Snapshot)</option>
+                <option value="bhavcopy">bhavcopy (5Y Historical &amp; Analytics)</option>
+              </select>
+            </label>
+            <label>Tool
+              <select class="select mono" id="mcpToolSelect"></select>
+            </label>
+            <p class="muted-sm" id="mcpToolDesc"></p>
+            <label>Arguments (JSON)
+              <textarea class="textarea mono" id="mcpArgsInput" rows="4">{}</textarea>
+            </label>
+            <button class="btn btn-primary" id="mcpRunToolBtn">Invoke Live MCP Tool</button>
+          </div>
+          <div class="mcp-output-wrap">
+            <div class="mcp-output-head">
+              <span class="muted-sm">JSON Response</span>
+              <span class="mono muted-sm" id="mcpLatencyLabel">—</span>
+            </div>
+            <pre class="json-output mono" id="mcpToolOutput">// Select a tool and click "Invoke Live MCP Tool" to inspect raw NSE MCP output.</pre>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <!-- TAB 6: SCORING & ENHANCEMENT BLUEPRINT -->
+    <section id="tab-methodology" class="panel" role="tabpanel">
+      <div class="scoring-grid">
+        <article class="card">
+          <div class="card-head">
+            <div>
+              <h2>v3.0 → v4.0 Scoring Engine Upgrade</h2>
+              <p class="card-desc">Canonical 100-point model with two key bugs from v3.0 resolved and live NSE technicals wired in.</p>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table class="scoring-table">
+              <thead>
+                <tr><th>Pillar</th><th>v3.0 (CSV Only)</th><th>v4.0 (Live NSE MCP)</th><th>Max</th></tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>Growth &amp; Profitability</strong></td>
+                  <td>PAT 3Y (15), Sales 3Y (10), ROCE (10), Accel (5)</td>
+                  <td>Unchanged — requires fundamentals CSV</td>
+                  <td class="mono">40</td>
+                </tr>
+                <tr>
+                  <td><strong>Balance Sheet &amp; Ownership</strong></td>
+                  <td>D/E (8), Promoter (7), FII (2), DII (2) <em>(=19 bug)</em></td>
+                  <td>D/E (8), Promoter (7), FII (2.5), DII (2.5) <em>(=20 fixed)</em></td>
+                  <td class="mono">20</td>
+                </tr>
+                <tr>
+                  <td><strong>Technical Setup</strong></td>
+                  <td class="bad-text">0 pts awarded in JS (text label only)</td>
+                  <td class="good-text"><strong>Live MCP:</strong> &gt;50D (4), &gt;200D (4), 50D&gt;200D (2), 52W Pos (3), Vol (2)</td>
+                  <td class="mono">15</td>
+                </tr>
+                <tr>
+                  <td><strong>Forensic Quality</strong></td>
+                  <td class="bad-text">CFO/PAT (8), Pledge (5) <em>(12 pts missing)</em></td>
+                  <td class="good-text">CFO/PAT (8), Pledge (5), Dilution (4), Auditor (4), RPT (4)</td>
+                  <td class="mono">25</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="override-box space-top">
+            <strong>Hard HOLD / INVESTIGATE Overrides (unchanged discipline):</strong>
+            Auditor qualified/adverse flag · High related-party flag · Promoter pledge &gt; 20% · CFO/PAT &lt; 0.5 · Equity dilution &gt; 20% · Shareholder count decline &gt; 10%. Missing fields are never assumed positive.
+          </div>
+        </article>
+
+        <article class="card">
+          <div class="card-head">
+            <div>
+              <h2>Interactive Weight Sandbox</h2>
+              <p class="card-desc">Test custom pillar weights live across Universe A &amp; B without altering your saved data.</p>
+            </div>
+            <button class="btn btn-sm" id="resetWeightsBtn">Reset Canonical</button>
+          </div>
+          <div class="sandbox-sliders">
+            <label>Growth &amp; Profitability <span class="mono" id="wGrowthVal">40%</span>
+              <input type="range" id="wGrowth" min="10" max="70" value="40">
+            </label>
+            <label>Balance Sheet &amp; Ownership <span class="mono" id="wOwnVal">20%</span>
+              <input type="range" id="wOwn" min="5" max="40" value="20">
+            </label>
+            <label>Live Technical Setup (NSE MCP) <span class="mono" id="wTechVal">15%</span>
+              <input type="range" id="wTech" min="0" max="40" value="15">
+            </label>
+            <label>Forensic Quality <span class="mono" id="wForensicVal">25%</span>
+              <input type="range" id="wForensic" min="5" max="50" value="25">
+            </label>
+            <div class="weight-total-line">Total weight multiplier: <strong class="mono" id="wTotalVal">100%</strong> <span class="muted-sm">(auto-normalized to 100 pts)</span></div>
+          </div>
+        </article>
+      </div>
+
+      <!-- Brainstormed Enhancement Blueprint -->
+      <article class="card">
+        <div class="card-head">
+          <div>
+            <h2>Enhancement Brainstorm &amp; Roadmap</h2>
+            <p class="card-desc">High-impact next upgrades beyond v4.0 to bridge NSE MCP's strengths and fill its fundamental data gaps.</p>
+          </div>
+        </div>
+        <div class="blueprint-grid">
+          <div class="blueprint-item">
+            <div class="bp-tier">P1 · Data Gap</div>
+            <h3>Automated Fundamental &amp; XBRL Connector</h3>
+            <p>NSE MCP covers price/volume/indices/corporate actions but not P&amp;L, Balance Sheet, or Shareholding. Plug in NSE corporate filings RSS / BSE XBRL quarterly XML parser or Screener CSV auto-sync into a local SQLite/DuckDB warehouse.</p>
+          </div>
+          <div class="blueprint-item">
+            <div class="bp-tier">P1 · Integrity</div>
+            <h3>Split/Bonus Adjusted Back-Series &amp; Market Cap</h3>
+            <p>Chain <code>get_corporate_actions</code> adjustment factors onto <code>get_stock_history</code> automatically for accurate multi-year CAGR/drawdowns. Add shares-outstanding master CSV so <code>Mcap ₹Cr = live LTP × shares</code> updates automatically every minute.</p>
+          </div>
+          <div class="blueprint-item">
+            <div class="bp-tier">P2 · AI Agents</div>
+            <h3>Forensic Filing Copilot via MCP + LLM</h3>
+            <p>Pair NSE MCP with an AI agent that flags volume spikes or &gt;15% drawdowns, then automatically scans latest NSE announcements, auditor remarks, RPT notes, and conference call transcripts for thesis breaks.</p>
+          </div>
+          <div class="blueprint-item">
+            <div class="bp-tier">P2 · Screening</div>
+            <h3>Stage-2 Breakout &amp; Liquidity Filters</h3>
+            <p>Scan all 3,194 EQ + 596 SME tickers nightly to surface Minervini Stage-2 setups (Price &gt; 50D &gt; 200D, RS vs Nifty Smallcap 100 &gt; 0, vol ≥ 2× 20D avg, min ₹1 Cr daily turnover to avoid illiquid traps).</p>
+          </div>
+          <div class="blueprint-item">
+            <div class="bp-tier">P3 · Risk &amp; Alerts</div>
+            <h3>Watchlist Alerts &amp; Portfolio Sizing</h3>
+            <p>Telegram/Email/Webhook alerts when a Universe A/B pick crosses its 50D/200D SMA, prints a 3× volume spike, hits a new 52W high, or announces a split/bonus/dividend ex-date.</p>
+          </div>
+          <div class="blueprint-item">
+            <div class="bp-tier">P3 · Deployment</div>
+            <h3>Serverless Proxy + Scheduled Snapshots</h3>
+            <p>Deploy <code>server.py</code> on Render/Fly/Cloud Run or port <code>nse_mcp_client.py</code> to Netlify/Vercel Edge Functions with a daily GitHub Action caching Bhavcopy EOD snapshots into JSON/SQLite for instant zero-latency loads.</p>
+          </div>
+        </div>
+      </article>
+    </section>
+  </main>
+
+  <!-- Deep-Dive Stock Research Slide-Over Drawer -->
+  <div class="drawer-backdrop" id="drawerBackdrop" hidden></div>
+  <aside class="research-drawer" id="researchDrawer" role="dialog" aria-modal="true" aria-labelledby="drawerSymbol" hidden>
+    <div class="drawer-header">
+      <div>
+        <div class="drawer-title-row">
+          <h2 id="drawerSymbol" class="mono">—</h2>
+          <span class="tag" id="drawerSeriesTag">EQ</span>
+          <span class="tag" id="drawerUniverseTag" hidden></span>
+        </div>
+        <p class="card-desc" id="drawerCompanyName">Live NSE MCP Research Dossier</p>
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-sm" id="drawerAddBtn" title="Add to Watchlist">+ Add to Screener</button>
+        <button class="btn btn-sm" id="drawerCopyPromptBtn" title="Copy structured AI research prompt">Copy AI Prompt</button>
+        <button class="icon-btn" id="drawerCloseBtn" aria-label="Close research drawer">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+    </div>
+    <div class="drawer-body" id="drawerBody">
+      <div class="skeleton-block"></div>
+    </div>
+  </aside>
+
+  <!-- Toast Notification -->
+  <div class="toast-container" id="toastContainer" aria-live="polite"></div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
