@@ -1288,6 +1288,8 @@
       $('#importStatusLine').textContent = `Loaded ${state.firms.length} real NSE symbols (fundamentals left blank for integrity). Fetching live MCP metrics…`;
       toast('Loaded Live NSE Watchlist — enriching prices & technicals…', 'success');
       await Promise.all([enrichUniverse('A'), enrichUniverse('B')]);
+      const enriched = state.firms.filter((f) => state.liveCache[(f.symbol || '').toUpperCase()]?.found).length;
+      $('#importStatusLine').textContent = `Loaded ${state.firms.length} real NSE symbols (fundamentals left blank for integrity). Live-enriched ${enriched}/${state.firms.length} via NSE MCP.`;
     };
     $('#loadRealBasketBtn').onclick = loadBasket;
     $('#quickLoadBasketBtn').onclick = () => {

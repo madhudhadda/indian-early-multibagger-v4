@@ -206,19 +206,28 @@ def api_compare(req: CompareRequest) -> dict[str, Any]:
             {"symbols": clean, "months": req.months},
             ttl=300.0,
         )
-        # Also pull normalized series for charting (up to 6 symbols to keep snappy)
+        # Also pull normalized series for charting (up to 6 symbols to keep snappy),
+        # aligned to compare_stocks' exact date window so legend & table returns match.
+        from_date = summary.get("from_date") if isinstance(summary, dict) else None
+        to_date = summary.get("to_date") if isinstance(summary, dict) else None
         series: dict[str, list[dict[str, Any]]] = {}
         for sym in clean[:6]:
             try:
                 hist = client.get_stock_history_chained(sym, months=req.months)
-                rows = hist.get("data") or []
+                rows = [r for r in (hist.get("data") or []) if r.get("close") is not None and r.get("date")]
+                if from_date or to_date:
+                    aligned = [
+                        r for r in rows
+                        if (not from_date or r["date"] >= from_date) and (not to_date or r["date"] <= to_date)
+                    ]
+                    if len(aligned) >= 2:
+                        rows = aligned
                 if rows:
                     base = float(rows[0]["close"])
                     if base > 0:
                         series[sym] = [
                             {"date": r["date"], "close": float(r["close"]), "indexed": round((float(r["close"]) / base) * 100, 2)}
                             for r in rows
-                            if r.get("close") is not None and r.get("date")
                         ]
             except Exception:
                 pass
